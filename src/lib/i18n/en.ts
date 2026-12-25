@@ -328,6 +328,7 @@ export const en = {
       bad_email: "Enter a full email address, like name@example.com.",
       rate_limited: "Too many tries. Wait a little and try again.",
       no_accounts: "Email accounts aren't connected on this copy of the site. Use the demo login.",
+      email_off: "This demo site can't email new addresses yet. Use the demo login.",
       unavailable: "We couldn't reach the login service. Try again.",
     },
   },

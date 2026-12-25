@@ -40,6 +40,11 @@ export function authFailure(error: AuthError): Response {
       return refuse(403, "unconfirmed");
     case "weak_password":
       return refuse(422, "weak_password");
+    case "email_address_invalid":
+      return refuse(422, "bad_email");
+    // Supabase's built-in mailer only writes to the project's own team.
+    case "email_address_not_authorized":
+      return refuse(503, "email_off");
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
       return refuse(429, "rate_limited");

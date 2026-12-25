@@ -12,7 +12,14 @@ interface User {
 }
 
 export type AuthError =
-  "invalid" | "unconfirmed" | "weak_password" | "bad_email" | "rate_limited" | "no_accounts" | "unavailable";
+  | "invalid"
+  | "unconfirmed"
+  | "weak_password"
+  | "bad_email"
+  | "rate_limited"
+  | "no_accounts"
+  | "email_off"
+  | "unavailable";
 
 export type AuthResult = { ok: true; user: User | null } | { ok: false; error: AuthError };
 
@@ -23,6 +30,7 @@ const KNOWN: AuthError[] = [
   "bad_email",
   "rate_limited",
   "no_accounts",
+  "email_off",
 ];
 
 async function post(path: string, body?: object): Promise<AuthResult> {

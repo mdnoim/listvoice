@@ -333,6 +333,7 @@ export const es: Copy = {
       bad_email: "Escribe un correo completo, como nombre@ejemplo.com.",
       rate_limited: "Demasiados intentos. Espera un poco e inténtalo de nuevo.",
       no_accounts: "Esta copia del sitio no tiene conectadas las cuentas por correo. Usa la demo.",
+      email_off: "Este sitio de demostración aún no puede enviar correos a direcciones nuevas. Usa la demo.",
       unavailable: "No pudimos conectar con el servicio de acceso. Inténtalo de nuevo.",
     },
   },

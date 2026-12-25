@@ -24,13 +24,14 @@ export interface ListingRow {
   photos: ListingDraft["photos"];
   created_at: string;
   updated_at: string;
-  conversations: ConversationRow | null;
+  /** A list when the database lacks the one-conversation-per-listing constraint. */
+  conversations: ConversationRow | ConversationRow[] | null;
 }
 
 const iso = (time: string) => new Date(time).toISOString();
 
 export function fromRow(row: ListingRow): ListingDraft {
-  const talk = row.conversations;
+  const talk = Array.isArray(row.conversations) ? row.conversations[0] : row.conversations;
   return {
     id: row.id,
     representativeId: row.representative_id,

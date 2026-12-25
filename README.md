@@ -22,7 +22,7 @@ Set a monthly spending limit in the OpenAI dashboard before you put the site onl
 
 ## Turn on email accounts
 
-1. Create a Supabase project and run `supabase/migrations/20261225000000_listvoice.sql` in its SQL editor. It creates the tables, the access rules and a private photo bucket.
+1. Create a Supabase project and run the files in `supabase/migrations/` in its SQL editor, in order. They create the tables, the access rules and a private photo bucket.
 2. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `.env.local`. The publishable key works as the anon key. Never use the secret or service role key here.
 3. In Authentication, under URL Configuration, set the Site URL and add `<your site>/api/auth/callback` to the redirect URLs.
 4. Connect your own SMTP server before real people sign up. Supabase's built-in email is for testing: it only sends to members of your Supabase team, a few messages an hour.

@@ -18,7 +18,10 @@ export async function GET(_request: Request, context: Context) {
 
   const path = await photoPath(context, signed.userId);
   if (!path) return refuse(400, "bad_request");
-  const { data, error } = await signed.client.storage.from(PHOTO_BUCKET).download(path);
+  // The nonce skips the CDN, so a deleted photo is gone at once.
+  const { data, error } = await signed.client.storage
+    .from(PHOTO_BUCKET)
+    .download(path, { cacheNonce: crypto.randomUUID() });
   if (error) return refuse(404, "not_found");
   return new Response(data, {
     headers: {
@@ -43,7 +46,7 @@ export async function PUT(request: Request, context: Context) {
 
   const { error } = await signed.client.storage
     .from(PHOTO_BUCKET)
-    .upload(path, bytes, { contentType: "image/jpeg", upsert: true });
+    .upload(path, bytes, { contentType: "image/jpeg", cacheControl: "0", upsert: true });
   if (error) {
     console.error("photo upload failed", error.message);
     return refuse(502, "unavailable");
