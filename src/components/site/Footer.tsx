@@ -23,11 +23,11 @@ export function Footer() {
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <h2 className="tight max-w-[11ch] text-title">{t.footer.title}</h2>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <PillLink tone="lime" href="/representatives?mode=voice" prefetch={false}>
+            <PillLink tone="lime" href="/representatives?mode=voice">
               <MicIcon />
               {t.cta.voice}
             </PillLink>
-            <PillLink tone="outline" href="/representatives?mode=text" prefetch={false}>
+            <PillLink tone="outline" href="/representatives?mode=text">
               {t.cta.type}
             </PillLink>
           </div>
@@ -43,7 +43,7 @@ export function Footer() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  prefetch={false}
+                 
                   className="flex min-h-11 items-center underline-offset-[6px] decoration-2 hover:underline"
                 >
                   {link.label}

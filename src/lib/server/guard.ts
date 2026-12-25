@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { hasOpenAIKey } from "./openai";
+import { hasSupabase } from "./supabase";
 
 const WINDOW = 60 * 60 * 1000;
 const hits = new Map<string, number[]>();
@@ -25,16 +26,27 @@ export function visitorId(request: Request): string {
   return createHash("sha256").update(`listvoice:${ip}`).digest("hex").slice(0, 32);
 }
 
-const refuse = (status: number, error: string) => Response.json({ error }, { status });
+export const refuse = (status: number, error: string) => Response.json({ error }, { status });
 
-/** Returns a response to send back when the request should not go ahead. */
-export function guard(request: Request, route: string, perHour: number): Response | null {
+/** True when the request comes from a page on this site. */
+function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!origin || !URL.canParse(origin) || new URL(origin).host !== host) {
-    return refuse(403, "forbidden");
-  }
+  return origin !== null && URL.canParse(origin) && new URL(origin).host === host;
+}
+
+/** Returns a response to send back when an AI request should not go ahead. */
+export function guard(request: Request, route: string, perHour: number): Response | null {
+  if (!sameOrigin(request)) return refuse(403, "forbidden");
   if (!hasOpenAIKey()) return refuse(503, "no_key");
+  if (overLimit(`${route}:${visitorId(request)}`, perHour)) return refuse(429, "rate_limited");
+  return null;
+}
+
+/** The same for requests that sign people in or change their data. */
+export function guardAccount(request: Request, route: string, perHour: number): Response | null {
+  if (!sameOrigin(request)) return refuse(403, "forbidden");
+  if (!hasSupabase()) return refuse(503, "no_accounts");
   if (overLimit(`${route}:${visitorId(request)}`, perHour)) return refuse(429, "rate_limited");
   return null;
 }

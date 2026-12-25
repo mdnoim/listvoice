@@ -16,6 +16,8 @@ export interface Message {
 export interface Photo {
   id: string;
   name: string;
+  /** Set for the illustrations in the sample listings, which ship with the site. */
+  src?: string;
 }
 
 export interface ListingDraft {
@@ -64,3 +66,20 @@ export function newDraft(
 
 export const nextStep = (draft: Pick<ListingDraft, "fields" | "photos">): ChecklistId | null =>
   missingItems(draft.fields, draft.photos.length)[0] ?? null;
+
+/** A separate draft with the same contents. */
+export function duplicateDraft(draft: ListingDraft, id: string): ListingDraft {
+  const now = new Date().toISOString();
+  return { ...draft, id, status: "draft", createdAt: now, updatedAt: now };
+}
+
+/** What a broker couldn't review the listing without. */
+export function blockers(
+  draft: ListingDraft,
+): ("address" | "propertyType" | "askingPrice" | "description")[] {
+  const missing: ReturnType<typeof blockers> = (["address", "propertyType", "askingPrice"] as const).filter(
+    (id) => draft.fields[id] === undefined,
+  );
+  if (!draft.descriptions.en?.trim() && !draft.descriptions.es?.trim()) missing.push("description");
+  return missing;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { getAccount } from "@/lib/account/account";
 import type { Photo } from "./draft";
 
 export const MAX_PHOTOS = 20;
@@ -62,7 +63,19 @@ export async function savePhotos(files: File[]): Promise<{ saved: Photo[]; faile
   return { saved, failed: files.length - saved.length };
 }
 
-export const loadPhoto = (id: string) =>
+/** The copy in this browser, if there is one. */
+export const localPhoto = (id: string) =>
   run<Blob | undefined>("readonly", (store) => store.get(id) as IDBRequest<Blob | undefined>);
 
-export const deletePhoto = (id: string) => run("readwrite", (store) => store.delete(id));
+/** Falls back to the account's copy, and keeps it here for next time. */
+export async function loadPhoto(id: string): Promise<Blob | undefined> {
+  const local = await localPhoto(id).catch(() => undefined);
+  if (local || getAccount().kind !== "user") return local;
+  const response = await fetch(`/api/photos/${id}`);
+  if (!response.ok) return undefined;
+  const blob = await response.blob();
+  await run("readwrite", (store) => store.put(blob, id)).catch(() => {});
+  return blob;
+}
+
+export const deleteLocalPhoto = (id: string) => run("readwrite", (store) => store.delete(id));

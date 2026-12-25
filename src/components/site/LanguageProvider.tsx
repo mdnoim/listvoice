@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { copy, type Copy } from "@/lib/i18n";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n/config";
+import { pageTitle } from "@/lib/i18n/titles";
 
 interface LanguageValue {
   lang: Lang;
@@ -20,6 +22,7 @@ export function LanguageProvider({
   children: React.ReactNode;
 }) {
   const [lang, setState] = useState(initialLang);
+  const path = usePathname();
 
   const setLang = useCallback((next: Lang) => {
     document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
@@ -28,8 +31,8 @@ export function LanguageProvider({
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = copy[lang].meta.title;
-  }, [lang]);
+    document.title = pageTitle(path, lang);
+  }, [lang, path]);
 
   const value = useMemo(() => ({ lang, t: copy[lang], setLang }), [lang, setLang]);
 

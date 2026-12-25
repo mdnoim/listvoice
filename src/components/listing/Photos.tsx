@@ -1,37 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useLanguage } from "@/components/site/LanguageProvider";
 import { CrossIcon, PlusIcon } from "@/components/ui/icons";
 import { fill } from "@/lib/i18n";
 import type { ListingDraft, Photo } from "@/lib/listing/draft";
-import { MAX_PHOTOS, deletePhoto, loadPhoto, savePhotos } from "@/lib/listing/photos";
+import { MAX_PHOTOS, savePhotos } from "@/lib/listing/photos";
 import { getDraft, updateDraft } from "@/lib/listing/store";
+import { forgetPhoto } from "@/lib/listing/sync";
+import { PhotoImage } from "./PhotoImage";
 
-function Thumb({ photo, onRemove }: { photo: Photo; onRemove: () => void }) {
+function Thumb({
+  photo,
+  onRemove,
+  onCover,
+  isCover,
+}: {
+  photo: Photo;
+  onRemove: () => void;
+  /** Leave out where the order can't be changed. */
+  onCover?: () => void;
+  isCover: boolean;
+}) {
   const { t } = useLanguage();
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    let current: string | null = null;
-    let gone = false;
-    loadPhoto(photo.id)
-      .then((blob) => {
-        if (gone || !blob) return;
-        current = URL.createObjectURL(blob);
-        setUrl(current);
-      })
-      .catch(() => {});
-    return () => {
-      gone = true;
-      if (current) URL.revokeObjectURL(current);
-    };
-  }, [photo.id]);
-
   return (
     <li className="relative aspect-square overflow-hidden rounded-2xl border-[3px] border-ink bg-mist">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a local blob, nothing to optimise */}
-      {url && <img src={url} alt={photo.name} className="size-full object-cover" />}
+      <PhotoImage photo={photo} />
       <button
         type="button"
         aria-label={fill(t.session.removePhoto, { name: photo.name })}
@@ -40,11 +34,35 @@ function Thumb({ photo, onRemove }: { photo: Photo; onRemove: () => void }) {
       >
         <CrossIcon className="size-4" />
       </button>
+      {onCover && isCover && (
+        <span className="absolute bottom-2 left-2 rounded-full border-2 border-ink bg-lime px-3 py-0.5 text-base font-bold">
+          {t.editor.cover}
+        </span>
+      )}
+      {onCover && !isCover && (
+        <button
+          type="button"
+          aria-label={fill(t.editor.makeCover, { name: photo.name })}
+          onClick={onCover}
+          className="absolute bottom-1.5 left-1.5 min-h-9 cursor-pointer rounded-full border-2 border-ink bg-white px-3 text-base font-bold hover:bg-ink hover:text-white"
+        >
+          {t.editor.cover}
+        </button>
+      )}
     </li>
   );
 }
 
-export function Photos({ draft, onAdded }: { draft: ListingDraft; onAdded: (count: number) => void }) {
+export function Photos({
+  draft,
+  onAdded,
+  large = false,
+}: {
+  draft: ListingDraft;
+  onAdded?: (count: number) => void;
+  /** The editor's version: bigger pictures, and a choice of cover. */
+  large?: boolean;
+}) {
   const { t } = useLanguage();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -66,20 +84,31 @@ export function Photos({ draft, onAdded }: { draft: ListingDraft; onAdded: (coun
           : "",
     );
     if (input.current) input.current.value = "";
-    if (saved.length) onAdded(getDraft(draft.id)?.photos.length ?? saved.length);
+    if (saved.length) onAdded?.(getDraft(draft.id)?.photos.length ?? saved.length);
   };
 
   const remove = (id: string) => {
     updateDraft(draft.id, ({ photos }) => ({ photos: photos.filter((photo) => photo.id !== id) }));
-    void deletePhoto(id).catch(() => {});
+    forgetPhoto(id);
   };
+
+  const makeCover = (id: string) =>
+    updateDraft(draft.id, ({ photos }) => ({
+      photos: [...photos].sort((a, b) => Number(b.id === id) - Number(a.id === id)),
+    }));
 
   return (
     <div className="pt-4">
       {draft.photos.length > 0 && (
-        <ul className="mb-4 grid grid-cols-4 gap-2">
-          {draft.photos.map((photo) => (
-            <Thumb key={photo.id} photo={photo} onRemove={() => remove(photo.id)} />
+        <ul className={`mb-4 grid ${large ? "grid-cols-2 gap-3 sm:grid-cols-3" : "grid-cols-4 gap-2"}`}>
+          {draft.photos.map((photo, index) => (
+            <Thumb
+              key={photo.id}
+              photo={photo}
+              isCover={index === 0}
+              onRemove={() => remove(photo.id)}
+              onCover={large ? () => makeCover(photo.id) : undefined}
+            />
           ))}
         </ul>
       )}

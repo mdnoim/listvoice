@@ -7,7 +7,8 @@ import { TEXT_MODEL, openai } from "./openai";
 
 const TONES: Record<Tone, string> = {
   warm: "Warm and concrete, 60 to 90 words. Everyday language, no gushing.",
-  luxury: "Restrained and precise, 70 to 100 words. Lead with materials and craft. Avoid the words luxury, stunning and exquisite.",
+  luxury:
+    "Restrained and precise, 70 to 100 words. Lead with materials and craft. Avoid the words luxury, stunning and exquisite.",
   concise: "Brief and factual, 25 to 45 words. Short sentences or fragments.",
 };
 

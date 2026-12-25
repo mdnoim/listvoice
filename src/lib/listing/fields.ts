@@ -69,7 +69,7 @@ interface NumberRule {
   step: number;
 }
 
-const NUMBER_RULES: Partial<Record<FieldId, NumberRule>> = {
+export const NUMBER_RULES: Partial<Record<FieldId, NumberRule>> = {
   bedrooms: { min: 0, max: 50, step: 1 },
   bathrooms: { min: 0, max: 50, step: 0.25 },
   squareFeet: { min: 100, max: 100_000, step: 1 },
@@ -79,9 +79,7 @@ const NUMBER_RULES: Partial<Record<FieldId, NumberRule>> = {
 
 const MAX_TEXT = 600;
 
-export type ParsedField =
-  | { ok: true; value: string | number }
-  | { ok: false; error: string };
+export type ParsedField = { ok: true; value: string | number } | { ok: false; error: string };
 
 /** Turns "$525,000", "two and a half" or "Craftsman bungalow" into a stored value. */
 export function parseField(id: FieldId, raw: string): ParsedField {
@@ -113,6 +111,14 @@ export function parseField(id: FieldId, raw: string): ParsedField {
   return { ok: true, value: text.slice(0, MAX_TEXT).replace(/\.+$/, "") };
 }
 
+/** Like parseField, but for a form: "None" is a real answer there, and empty clears the field. */
+export function editField(id: FieldId, raw: string): ParsedField | { ok: true; value: undefined } {
+  const text = raw.trim();
+  if (!text) return { ok: true, value: undefined };
+  if (id === "propertyType" || NUMBER_RULES[id]) return parseField(id, text);
+  return { ok: true, value: text.slice(0, MAX_TEXT) };
+}
+
 export function isFilled(id: ChecklistId, fields: ListingFields, photoCount: number): boolean {
   return id === "photos" ? photoCount > 0 : fields[id] !== undefined;
 }
@@ -126,7 +132,7 @@ export function progress(fields: ListingFields, photoCount: number): number {
   return Math.round((done / CHECKLIST.length) * 100);
 }
 
-const TYPE_LABELS: Record<Lang, Record<PropertyType, string>> = {
+export const TYPE_LABELS: Record<Lang, Record<PropertyType, string>> = {
   en: {
     house: "House",
     townhouse: "Townhouse",
@@ -146,6 +152,19 @@ const TYPE_LABELS: Record<Lang, Record<PropertyType, string>> = {
     other: "Otro",
   },
 };
+
+const ROOMS = {
+  en: { bedrooms: ["bedroom", "bedrooms"], bathrooms: ["bath", "baths"] },
+  es: { bedrooms: ["recámara", "recámaras"], bathrooms: ["baño", "baños"] },
+};
+
+/** "3 bedrooms, 2.5 baths, 1,850 sq ft", leaving out what isn't known. */
+export function formatSize(fields: ListingFields, lang: Lang): string[] {
+  const rooms = (["bedrooms", "bathrooms"] as const)
+    .filter((id) => fields[id] !== undefined)
+    .map((id) => `${fields[id]} ${ROOMS[lang][id][fields[id] === 1 ? 0 : 1]}`);
+  return fields.squareFeet === undefined ? rooms : [...rooms, formatField("squareFeet", fields, lang)];
+}
 
 export function formatField(id: FieldId, fields: ListingFields, lang: Lang): string {
   const value = fields[id];

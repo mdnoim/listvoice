@@ -18,17 +18,20 @@ function bar(index: number) {
 
 export function ProgressHouse({ draft, className }: { draft: ListingDraft; className?: string }) {
   return (
-    <svg
-      viewBox={`0 0 ${(CHECKLIST.length - 1) * PITCH + WIDTH} 180`}
-      className={className}
-      aria-hidden
-    >
+    <svg viewBox={`0 0 ${(CHECKLIST.length - 1) * PITCH + WIDTH} 180`} className={className} aria-hidden>
       {CHECKLIST.map((id, index) => {
         const { top, height } = bar(index);
         const filled = isFilled(id, draft.fields, draft.photos.length);
         return (
           <g key={id}>
-            <rect x={index * PITCH} y={top} width={WIDTH} height={height} rx={WIDTH / 2} className="fill-white/25" />
+            <rect
+              x={index * PITCH}
+              y={top}
+              width={WIDTH}
+              height={height}
+              rx={WIDTH / 2}
+              className="fill-white/25"
+            />
             <rect
               x={index * PITCH}
               y={top}

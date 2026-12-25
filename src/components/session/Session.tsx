@@ -19,6 +19,7 @@ import { ListingPanel } from "./ListingPanel";
 import { Transcript } from "./Transcript";
 import { VoiceControls } from "./VoiceControls";
 import { useIntake } from "./useIntake";
+import { SaveLabel } from "@/components/account/SaveLabel";
 
 interface SessionProps {
   listingId: string;
@@ -85,11 +86,13 @@ function Room({ listingId, initialMode, live, draft }: SessionProps & { draft: L
           <LogoMark className="h-6 text-lime" />
           <span className="max-sm:sr-only">Listvoice</span>
         </Link>
-        <p className="mr-auto ml-5 hidden text-base lg:block">{s.saved}</p>
+        <p className="mr-auto ml-5 hidden text-base lg:block">
+          <SaveLabel />
+        </p>
         <p className="mr-auto lg:hidden" />
         <LanguageToggle />
         <Link
-          href="/representatives"
+          href="/listings"
           className="flex min-h-12 items-center rounded-full border-[3px] border-white px-4 font-bold hover:bg-white hover:text-ink"
         >
           {s.exit}
@@ -176,7 +179,7 @@ function Room({ listingId, initialMode, live, draft }: SessionProps & { draft: L
               >
                 <p className="flex-1 leading-snug font-bold">{s.errors[intake.error]}</p>
                 {intake.error === "connection" && (
-                  <PillButton tone="ink" className="min-h-12 text-base" onClick={intake.start}>
+                  <PillButton tone="ink" className="min-h-12! py-2! text-base!" onClick={intake.start}>
                     {s.retry}
                   </PillButton>
                 )}

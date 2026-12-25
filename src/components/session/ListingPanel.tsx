@@ -7,8 +7,8 @@ import { PillLink } from "@/components/ui/PillButton";
 import { fill } from "@/lib/i18n";
 import type { ListingDraft } from "@/lib/listing/draft";
 import { CHECKLIST, formatField, isFilled, missingItems, progress } from "@/lib/listing/fields";
-import { Photos } from "./Photos";
-import { ProgressHouse } from "./ProgressHouse";
+import { Photos } from "@/components/listing/Photos";
+import { ProgressHouse } from "@/components/listing/ProgressHouse";
 
 export function ListingPanel({
   draft,
@@ -44,7 +44,7 @@ export function ListingPanel({
               {description}
             </p>
           )}
-          <PillLink tone="ink" href={`/listings/${draft.id}/edit`} prefetch={false} className="mt-6 w-full">
+          <PillLink tone="ink" href={`/listings/${draft.id}/edit`} className="mt-6 w-full">
             {t.session.editor}
           </PillLink>
         </div>

@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useAccount } from "@/lib/account/account";
 import { LanguageToggle } from "./LanguageToggle";
 import { useLanguage } from "./LanguageProvider";
 import { LogoMark } from "./Logo";
 
 export function Header() {
   const { t } = useLanguage();
+  const account =
+    useAccount().kind === "guest"
+      ? { href: "/login", label: t.nav.login }
+      : { href: "/listings", label: t.nav.listings };
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -60,11 +65,10 @@ export function Header() {
 
         <LanguageToggle />
         <Link
-          href="/login"
-          prefetch={false}
+          href={account.href}
           className="hidden min-h-12 items-center rounded-full border-[3px] border-white px-5 font-bold hover:bg-white hover:text-ink lg:flex"
         >
-          {t.nav.login}
+          {account.label}
         </Link>
         <button
           ref={menuButton}
@@ -85,11 +89,10 @@ export function Header() {
         className="on-light absolute inset-x-0 top-full border-y-[3px] border-ink bg-white text-ink lg:hidden"
       >
         <ul className="shell divide-y-[3px] divide-ink">
-          {[...links, { href: "/login", label: t.nav.login }].map((link) => (
+          {[...links, account].map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
-                prefetch={false}
                 onClick={() => setOpen(false)}
                 className="tight flex min-h-16 items-center text-2xl hover:text-blue"
               >

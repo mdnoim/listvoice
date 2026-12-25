@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/i18n/config";
 import type { Tone } from "@/lib/listing/draft";
-import { formatField, type ListingFields } from "@/lib/listing/fields";
+import { formatField, formatSize, type ListingFields } from "@/lib/listing/fields";
 
 const sentence = (text: string) => {
   const trimmed = text.trim().replace(/[.\s]+$/, "");
@@ -11,11 +11,7 @@ const sentence = (text: string) => {
 export function templateDescription(fields: ListingFields, tone: Tone, lang: Lang): string {
   const es = lang === "es";
   const type = fields.propertyType ? formatField("propertyType", fields, lang).toLowerCase() : es ? "propiedad" : "home";
-  const size = [
-    fields.bedrooms !== undefined && `${fields.bedrooms} ${es ? (fields.bedrooms === 1 ? "recámara" : "recámaras") : fields.bedrooms === 1 ? "bedroom" : "bedrooms"}`,
-    fields.bathrooms !== undefined && `${fields.bathrooms} ${es ? (fields.bathrooms === 1 ? "baño" : "baños") : fields.bathrooms === 1 ? "bath" : "baths"}`,
-    fields.squareFeet !== undefined && formatField("squareFeet", fields, lang),
-  ].filter(Boolean) as string[];
+  const size = formatSize(fields, lang);
   const price = fields.askingPrice !== undefined ? formatField("askingPrice", fields, lang) : "";
   const place = fields.address ?? "";
 
