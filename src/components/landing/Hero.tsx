@@ -7,6 +7,7 @@ import { MicIcon, PauseIcon, PlayIcon, ReplayIcon } from "@/components/ui/icons"
 import { PillLink } from "@/components/ui/PillButton";
 import { VoiceOrb } from "@/components/voice/VoiceOrb";
 import type { FieldId } from "@/lib/i18n";
+import { simulatedLevel } from "@/lib/speech";
 import { useHeroDemo } from "./useHeroDemo";
 
 const FIELDS: { id: FieldId; span: string }[] = [
@@ -18,17 +19,11 @@ const FIELDS: { id: FieldId; span: string }[] = [
   { id: "price", span: "col-span-2 lg:col-span-1" },
 ];
 
-/** Stands in for a microphone: a level that rises and falls like speech. */
-function speechLevel() {
-  const t = performance.now() / 1000;
-  return 0.45 + 0.55 * Math.abs(Math.sin(t * 5.1) * Math.sin(t * 2.3 + 1));
-}
-
 export function Hero() {
   const { t } = useLanguage();
   const demo = useHeroDemo(t.hero.script);
   const speaking = useRef(false);
-  const [getLevel] = useState(() => () => (speaking.current ? speechLevel() : 0.05));
+  const [getLevel] = useState(() => () => (speaking.current ? simulatedLevel() : 0.05));
 
   useEffect(() => {
     speaking.current = demo.speaking;

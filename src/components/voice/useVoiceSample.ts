@@ -3,23 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/i18n/config";
 import type { RepId, Representative } from "@/lib/representatives";
+import { speak, type Speech } from "@/lib/speech";
 
-/** How long to wait for the browser to start speaking before giving up. */
-const START_TIMEOUT = 1500;
 const SILENT_SAMPLE = 3500;
 
-/** Reads a representative's intro line with the browser's built-in voice. */
+/** Plays a representative's intro line. */
 export function useVoiceSample() {
   const [playing, setPlaying] = useState<RepId | null>(null);
+  const [lastPlayed, setLastPlayed] = useState<RepId | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** Ignores events from a sample that has since been stopped or replaced. */
-  const run = useRef(0);
+  const speech = useRef<Speech | null>(null);
 
   const stop = useCallback(() => {
-    run.current++;
-    clearTimeout(timer.current);
-    window.speechSynthesis?.cancel();
+    speech.current?.cancel();
+    speech.current = null;
     setPlaying(null);
   }, []);
 
@@ -30,39 +27,25 @@ export function useVoiceSample() {
   }, [stop]);
 
   const play = useCallback(
-    (rep: Representative, lang: Lang) => {
+    async (rep: Representative, lang: Lang) => {
       stop();
-      const id = run.current;
-      const current = () => id === run.current;
-      setPlaying(rep.id);
       setUnavailable(false);
+      setPlaying(rep.id);
+      setLastPlayed(rep.id);
+      const current = speak(rep.intro[lang], lang, rep.sample);
+      speech.current = current;
 
-      const showSilently = () => {
-        if (!current()) return;
-        window.speechSynthesis?.cancel();
+      const spoken = await current.done;
+      if (speech.current !== current) return;
+      if (!spoken) {
         setUnavailable(true);
-        timer.current = setTimeout(() => current() && setPlaying(null), SILENT_SAMPLE);
-      };
-
-      if (!window.speechSynthesis) return showSilently();
-
-      const speech = new SpeechSynthesisUtterance(rep.intro[lang]);
-      speech.lang = lang === "es" ? "es-US" : "en-US";
-      speech.rate = rep.sample.rate;
-      speech.pitch = rep.sample.pitch;
-      const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith(lang));
-      if (voice) speech.voice = voice;
-      speech.onstart = () => current() && clearTimeout(timer.current);
-      speech.onend = () => current() && setPlaying(null);
-      speech.onerror = () => {
-        clearTimeout(timer.current);
-        showSilently();
-      };
-      timer.current = setTimeout(showSilently, START_TIMEOUT);
-      window.speechSynthesis.speak(speech);
+        await new Promise((resolve) => setTimeout(resolve, SILENT_SAMPLE));
+        if (speech.current !== current) return;
+      }
+      setPlaying(null);
     },
     [stop],
   );
 
-  return { playing, unavailable, play, stop };
+  return { playing, lastPlayed, unavailable, play, stop };
 }

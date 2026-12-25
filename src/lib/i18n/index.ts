@@ -25,7 +25,4 @@ export type Copy = Omit<Base, "hero" | "languages"> & {
 
 export const copy: Record<Lang, Copy> = { en: en as Copy, es };
 
-/** Replaces {placeholders} in a line of copy. */
-export function fill(text: string, values: Record<string, string>): string {
-  return text.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
-}
+export { fill } from "./fill";
