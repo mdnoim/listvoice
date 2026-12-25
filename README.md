@@ -2,6 +2,8 @@
 
 List your home by talking. A portfolio concept for a flat-fee real estate platform, in English and Spanish. All homes, prices and representatives are sample data.
 
+Live demo: https://listvoice.vercel.app
+
 ## Run it
 
 ```bash
@@ -45,15 +47,23 @@ It opens three sample listings in the visitor's own browser. Nothing is shared b
 - `src/lib/account/`: guest, demo and email accounts. Drafts made before logging in move into the account.
 - `src/app/api/`: `realtime-session`, `chat`, `description`, `listings`, `photos` and `auth`.
 
-## Status
+## Deploy
 
-| Part | State |
-|---|---|
-| Landing page | Built |
-| Choose a representative | Built |
-| Voice and text intake | Built |
-| Listing editor, dashboard, login | Built |
-| Deployment | Next |
+1. Import the repository in Vercel. It detects Next.js, so the build settings need no changes.
+2. Add the variables from `.env.example` for Production. All of them are optional.
+3. Redeploy after changing a variable. Every push to `main` deploys on its own.
+
+## Hand over to a client
+
+The code and the infrastructure can move to the client's own accounts:
+
+- **Code:** transfer the GitHub repository, or push it to a new one the client owns.
+- **Hosting:** import the repository in the client's Vercel account and add the variables there.
+- **Database:** create a Supabase project in the client's organization and run the migrations, or transfer the existing project to it.
+- **AI:** the client creates their own OpenAI key and spending limit, so usage is billed to them.
+- **Email:** connect the client's SMTP server, then update the Site URL and redirect URL in Supabase.
+
+Afterwards, revoke the old keys and remove access that is no longer needed.
 
 ## Checks
 
